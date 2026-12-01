@@ -1,0 +1,52 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "1. Rodar Backend (filmes-api)",
+            "type": "shell",
+            "command": "& 'C:\\Program Files\\NetBeans-24\\netbeans\\java\\maven\\bin\\mvn.cmd' spring-boot:run",
+            "options": {
+                "cwd": "${workspaceFolder}/filmes-api",
+                "env": {
+                    "JAVA_HOME": "C:\\Program Files\\Java\\jdk-17"
+                }
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "2. Rodar Frontend (filmes-web)",
+            "type": "shell",
+            "command": "& 'C:\\Program Files\\NetBeans-24\\netbeans\\java\\maven\\bin\\mvn.cmd' -Pstandalone jetty:run",
+            "options": {
+                "cwd": "${workspaceFolder}/filmes-web",
+                "env": {
+                    "JAVA_HOME": "C:\\Program Files\\Java\\jdk-17"
+                }
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Rodar Projeto Completo (API + Web)",
+            "dependsOn": [
+                "1. Rodar Backend (filmes-api)",
+                "2. Rodar Frontend (filmes-web)"
+            ],
+            "dependsOrder": "parallel",
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": []
+        }
+    ]
+}

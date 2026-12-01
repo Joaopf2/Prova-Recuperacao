@@ -1,0 +1,28 @@
+# Maven build artifacts
+**/target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Java compiled files & logs
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+
+# Local H2 database files
+**/dados/*.mv.db
+**/dados/*.trace.db
+**/dados/*.lock.db
+
+# IDEs & OS
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+nbproject/private/
+.DS_Store
+Thumbs.db

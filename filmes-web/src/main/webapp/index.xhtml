@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      lang="pt-BR">
+<h:head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Cadastro de Filmes</title>
+    <h:outputStylesheet library="css" name="estilo.css" />
+</h:head>
+<h:body>
+    <div class="conteiner">
+        <header class="cabecalho">
+            <h1>Sistema de Cadastro de Filmes</h1>
+            <p>Gerenciamento de acervo integrado via API REST (Spring Boot + JSF)</p>
+        </header>
+
+        <h:messages id="avisosGlobais" globalOnly="true" styleClass="mensagens-globais" />
+
+        <section class="painel">
+            <h:form id="formCadastro">
+                <h2>
+                    <h:outputText value="Editar Filme (ID ##{filmeBean.filme.id})" rendered="#{filmeBean.modoEdicao}" />
+                    <h:outputText value="Novo Filme" rendered="#{not filmeBean.modoEdicao}" />
+                </h2>
+
+                <h:inputHidden value="#{filmeBean.filme.id}" />
+
+                <div class="grade-campos">
+                    <div class="grupo-campo">
+                        <h:outputLabel for="campoNome" value="Nome do Filme *" />
+                        <h:inputText id="campoNome"
+                                     value="#{filmeBean.filme.nome}"
+                                     required="true"
+                                     requiredMessage="Informe o nome do filme."
+                                     maxlength="150"
+                                     styleClass="entrada" />
+                        <h:message for="campoNome" styleClass="erro-campo" />
+                    </div>
+
+                    <div class="grupo-campo">
+                        <h:outputLabel for="campoProdutor" value="Produtor *" />
+                        <h:inputText id="campoProdutor"
+                                     value="#{filmeBean.filme.produtor}"
+                                     required="true"
+                                     requiredMessage="Informe o produtor do filme."
+                                     maxlength="150"
+                                     styleClass="entrada" />
+                        <h:message for="campoProdutor" styleClass="erro-campo" />
+                    </div>
+
+                    <div class="grupo-campo">
+                        <h:outputLabel for="campoDuracao" value="Duração (min) *" />
+                        <h:inputText id="campoDuracao"
+                                     value="#{filmeBean.filme.duracao}"
+                                     required="true"
+                                     requiredMessage="Informe a duração."
+                                     converterMessage="Digite um número válido (ex: 116.0)."
+                                     validatorMessage="A duração deve ser maior que zero."
+                                     styleClass="entrada">
+                            <f:validateDoubleRange minimum="0.1" />
+                        </h:inputText>
+                        <h:message for="campoDuracao" styleClass="erro-campo" />
+                    </div>
+
+                    <div class="grupo-campo">
+                        <h:outputLabel for="campoMidia" value="Tipo de Mídia *" />
+                        <h:selectOneMenu id="campoMidia"
+                                         value="#{filmeBean.filme.midia}"
+                                         required="true"
+                                         requiredMessage="Selecione uma mídia."
+                                         styleClass="entrada">
+                            <f:selectItem itemLabel="Selecione a mídia..." itemValue="#{null}" noSelectionOption="true" />
+                            <f:selectItems value="#{filmeBean.tiposMidia}" />
+                        </h:selectOneMenu>
+                        <h:message for="campoMidia" styleClass="erro-campo" />
+                    </div>
+                </div>
+
+                <div class="barra-acoes">
+                    <h:commandButton value="#{filmeBean.modoEdicao ? 'Salvar Alterações' : 'Cadastrar Filme'}"
+                                     action="#{filmeBean.salvar}"
+                                     styleClass="botao botao-primario" />
+
+                    <h:commandButton value="Cancelar Edição"
+                                     action="#{filmeBean.cancelarEdicao}"
+                                     immediate="true"
+                                     rendered="#{filmeBean.modoEdicao}"
+                                     styleClass="botao botao-neutro">
+                        <f:ajax execute="@this" render="@form" resetValues="true" />
+                    </h:commandButton>
+                </div>
+            </h:form>
+        </section>
+
+        <section class="painel">
+            <h:form id="formTabela">
+                <h2>Filmes Cadastrados</h2>
+
+                <h:panelGroup rendered="#{empty filmeBean.filmes}">
+                    <p class="vazio">Nenhum filme registrado até o momento.</p>
+                </h:panelGroup>
+
+                <h:dataTable value="#{filmeBean.filmes}"
+                             var="item"
+                             rendered="#{not empty filmeBean.filmes}"
+                             styleClass="tabela-filmes">
+                    <h:column>
+                        <f:facet name="header">ID</f:facet>
+                        #{item.id}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Nome</f:facet>
+                        #{item.nome}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Produtor</f:facet>
+                        #{item.produtor}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Duração (min)</f:facet>
+                        #{item.duracao}
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Mídia</f:facet>
+                        <span class="selo-midia">#{item.midia}</span>
+                    </h:column>
+
+                    <h:column>
+                        <f:facet name="header">Ações</f:facet>
+                        <h:commandButton value="Editar"
+                                         action="#{filmeBean.carregarParaEdicao(item)}"
+                                         styleClass="botao botao-editar" />
+
+                        <h:commandButton value="Excluir"
+                                         action="#{filmeBean.excluir(item.id)}"
+                                         onclick="return confirm('Confirma a exclusão deste filme?');"
+                                         styleClass="botao botao-excluir" />
+                    </h:column>
+                </h:dataTable>
+
+                <div class="barra-acoes">
+                    <h:commandButton value="Atualizar Lista"
+                                     action="#{filmeBean.atualizarListagem}"
+                                     styleClass="botao botao-neutro" />
+                </div>
+            </h:form>
+        </section>
+    </div>
+</h:body>
+</html>
